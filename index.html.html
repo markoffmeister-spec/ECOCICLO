@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoCiclo — Recicle. Ganhe. Transforme.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --forest:   #0D3D2B;
+      --mint:     #2ECC71;
+      --mint-lt:  #A8F5C2;
+      --gold:     #F5C842;
+      --white:    #F9FAFB;
+      --ink:      #111111;
+      --muted:    #6B7A6B;
+      --surface:  #F2F7F4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 5vw;
+      background: rgba(13,61,43,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(46,204,113,0.15);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.35rem;
+      color: var(--mint);
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--white); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: rgba(249,250,251,0.75);
+      text-decoration: none; font-size: 0.875rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--mint); }
+    .nav-cta {
+      background: var(--mint); color: var(--forest);
+      border: none; border-radius: 100px;
+      padding: .55rem 1.4rem; font-size: .875rem; font-weight: 700;
+      cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--mint-lt); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; min-height: 100vh;
+      background: var(--forest);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 5vw 6rem;
+      overflow: hidden;
+    }
+    #canvas-bg {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-size: .8rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--mint); margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .hero-h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      font-weight: 700; line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -1.5px;
+      max-width: 820px; position: relative;
+    }
+    .hero-h1 .accent { color: var(--mint); }
+    .hero-sub {
+      margin-top: 1.75rem; font-size: clamp(.95rem, 2vw, 1.2rem);
+      color: rgba(249,250,251,0.65); max-width: 560px;
+      line-height: 1.65; position: relative;
+    }
+    .hero-actions {
+      margin-top: 2.75rem; display: flex; gap: 1rem;
+      flex-wrap: wrap; justify-content: center; position: relative;
+    }
+    .btn-primary {
+      background: var(--mint); color: var(--forest);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      font-size: 1rem; padding: .85rem 2.2rem;
+      border-radius: 100px; border: none; cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--mint-lt); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent; color: var(--white);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+      font-size: 1rem; padding: .85rem 2.2rem;
+      border-radius: 100px; border: 2px solid rgba(249,250,251,0.25);
+      cursor: pointer; transition: border-color .2s, transform .15s;
+    }
+    .btn-ghost:hover { border-color: var(--mint); color: var(--mint); transform: translateY(-2px); }
+
+    /* counter strip */
+    .counter-strip {
+      position: relative; margin-top: 5rem;
+      display: flex; gap: 3rem; flex-wrap: wrap; justify-content: center;
+    }
+    .counter-item { text-align: center; }
+    .counter-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.4rem; font-weight: 700; color: var(--mint);
+      letter-spacing: -1px;
+    }
+    .counter-label {
+      font-size: .8rem; color: rgba(249,250,251,0.55);
+      text-transform: uppercase; letter-spacing: .1em; margin-top: .25rem;
+    }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: rgba(249,250,251,0.35); font-size: .75rem; letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .scroll-hint .arrow {
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, rgba(46,204,113,0.6), transparent);
+      animation: scrollpulse 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollpulse {
+      0%,100% { opacity: .4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.15); }
+    }
+
+    /* ── SECTIONS COMMON ── */
+    section { padding: 7rem 5vw; }
+    .section-eyebrow {
+      font-size: .75rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--mint); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+      line-height: 1.15; letter-spacing: -.5px;
+      color: var(--forest); max-width: 640px;
+    }
+    .section-body {
+      font-size: 1.05rem; line-height: 1.75;
+      color: var(--muted); max-width: 580px; margin-top: 1.25rem;
+    }
+
+    /* ── PROBLEMA ── */
+    #problema { background: var(--surface); }
+    .problema-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3.5rem; align-items: center; margin-top: 3.5rem;
+    }
+    .stat-cards { display: flex; flex-direction: column; gap: 1.25rem; }
+    .stat-card {
+      background: var(--white); border-radius: 16px;
+      padding: 1.5rem 1.75rem;
+      border-left: 4px solid var(--mint);
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+    .stat-card .num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem; font-weight: 700; color: var(--forest);
+    }
+    .stat-card p { font-size: .9rem; color: var(--muted); margin-top: .3rem; }
+
+    /* ── SOLUÇÃO ── */
+    #solucao { background: var(--white); }
+    .solucao-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .feature-card {
+      background: var(--surface); border-radius: 20px;
+      padding: 2rem 1.75rem;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(13,61,43,.1); }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--forest); display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.25rem;
+    }
+    .feature-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--forest); margin-bottom: .6rem;
+    }
+    .feature-card p { font-size: .9rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── COMO FUNCIONA ── */
+    #como-funciona { background: var(--forest); }
+    #como-funciona .section-title { color: var(--white); }
+    #como-funciona .section-body { color: rgba(249,250,251,0.6); }
+    .steps-list { margin-top: 3.5rem; display: flex; flex-direction: column; gap: 0; }
+    .step-row {
+      display: grid; grid-template-columns: 72px 1fr;
+      gap: 1.5rem; align-items: flex-start;
+      padding: 1.75rem 0;
+      border-bottom: 1px solid rgba(46,204,113,0.12);
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem; font-weight: 700;
+      color: var(--mint); opacity: .35;
+      line-height: 1;
+    }
+    .step-content h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--white); margin-bottom: .4rem;
+    }
+    .step-content p { font-size: .9rem; color: rgba(249,250,251,0.55); line-height: 1.65; }
+    .step-tag {
+      display: inline-block; margin-top: .6rem;
+      background: rgba(46,204,113,0.15);
+      color: var(--mint); font-size: .75rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .25rem .75rem; border-radius: 100px;
+    }
+
+    /* future note */
+    .future-note {
+      margin-top: 3rem; padding: 1.75rem 2rem;
+      background: rgba(245,200,66,0.08);
+      border: 1px solid rgba(245,200,66,0.25);
+      border-radius: 16px;
+    }
+    .future-note .label {
+      font-size: .75rem; font-weight: 700; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: .6rem;
+    }
+    .future-note p { font-size: .9rem; color: rgba(249,250,251,0.6); line-height: 1.65; }
+
+    /* ── IMPACTO ── */
+    #impacto { background: var(--surface); }
+    .impact-grid {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 1.25rem; margin-top: 3.5rem;
+    }
+    .impact-card {
+      background: var(--forest); border-radius: 20px;
+      padding: 2rem 1.5rem; text-align: center;
+    }
+    .impact-card .big {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.6rem; font-weight: 700; color: var(--mint);
+    }
+    .impact-card h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .95rem; font-weight: 600;
+      color: var(--white); margin: .5rem 0 .4rem;
+    }
+    .impact-card p { font-size: .8rem; color: rgba(249,250,251,0.5); line-height: 1.55; }
+
+    /* ── ECOPOINTS ── */
+    #ecopoints { background: var(--white); }
+    .ecopoints-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3rem; align-items: center; margin-top: 3.5rem;
+    }
+    .local-list { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.5rem; }
+    .local-item {
+      display: flex; align-items: center; gap: .85rem;
+      padding: .9rem 1.2rem; border-radius: 12px;
+      background: var(--surface);
+      font-size: .9rem; font-weight: 500; color: var(--forest);
+    }
+    .local-icon { font-size: 1.2rem; }
+    .map-placeholder {
+      background: linear-gradient(135deg, var(--forest) 0%, #1a5c3f 100%);
+      border-radius: 24px; height: 340px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; color: rgba(249,250,251,0.4);
+      font-size: .85rem; letter-spacing: .05em;
+      position: relative; overflow: hidden;
+    }
+    .map-placeholder::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(46,204,113,.12) 0%, transparent 70%);
+    }
+    .map-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--mint); position: absolute;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    .map-dot::after {
+      content: ''; position: absolute; inset: -6px;
+      border-radius: 50%; border: 2px solid var(--mint); opacity: .4;
+    }
+    @keyframes pulse-dot {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    .map-dot:nth-child(1) { top: 35%; left: 45%; }
+    .map-dot:nth-child(2) { top: 55%; left: 30%; animation-delay: .5s; }
+    .map-dot:nth-child(3) { top: 45%; left: 60%; animation-delay: 1s; }
+    .map-dot:nth-child(4) { top: 25%; left: 55%; animation-delay: .25s; }
+
+    /* ── SOBRE ── */
+    #sobre { background: var(--forest); }
+    #sobre .section-title { color: var(--white); }
+    #sobre .section-body { color: rgba(249,250,251,0.6); }
+    .team-quote {
+      margin-top: 3rem; padding: 2.5rem;
+      background: rgba(46,204,113,0.07);
+      border-left: 3px solid var(--mint);
+      border-radius: 0 16px 16px 0;
+      max-width: 700px;
+    }
+    .team-quote blockquote {
+      font-size: 1.15rem; font-style: italic;
+      color: rgba(249,250,251,0.8); line-height: 1.75;
+    }
+    .team-quote cite {
+      display: block; margin-top: 1rem;
+      font-size: .8rem; font-style: normal;
+      color: var(--mint); font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .origin-badges {
+      display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem;
+    }
+    .badge {
+      background: rgba(249,250,251,0.08);
+      color: rgba(249,250,251,0.7);
+      border: 1px solid rgba(249,250,251,0.12);
+      border-radius: 100px; padding: .45rem 1.1rem;
+      font-size: .8rem; font-weight: 500;
+    }
+
+    /* ── CTA ── */
+    #cta {
+      background: var(--mint);
+      text-align: center; padding: 7rem 5vw;
+    }
+    #cta .section-title { color: var(--forest); max-width: 100%; }
+    #cta .section-body { color: rgba(13,61,43,.65); margin: 1rem auto 0; }
+    .cta-actions { margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-dark {
+      background: var(--forest); color: var(--white);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      font-size: 1rem; padding: .9rem 2.4rem;
+      border-radius: 100px; border: none; cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-dark:hover { background: #0a2e20; transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080f0b; padding: 3rem 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.2rem; color: var(--mint);
+    }
+    .footer-logo span { color: rgba(249,250,251,0.5); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: rgba(249,250,251,0.4); font-size: .8rem; text-decoration: none; }
+    .footer-links a:hover { color: var(--mint); }
+    .footer-copy { font-size: .75rem; color: rgba(249,250,251,0.25); }
+
+    /* ── RESPONSIVO ── */
+    @media (max-width: 900px) {
+      .problema-grid, .ecopoints-grid { grid-template-columns: 1fr; }
+      .solucao-grid { grid-template-columns: 1fr 1fr; }
+      .impact-grid { grid-template-columns: 1fr 1fr; }
+      nav .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .solucao-grid, .impact-grid { grid-template-columns: 1fr; }
+      .step-row { grid-template-columns: 48px 1fr; }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Eco<span>Ciclo</span></div>
+  <ul class="nav-links">
+    <li><a href="#problema">O Problema</a></li>
+    <li><a href="#solucao">A Solução</a></li>
+    <li><a href="#como-funciona">Como Funciona</a></li>
+    <li><a href="#impacto">Impacto</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Apoie o Projeto</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas-bg"></canvas>
+  <div class="hero-eyebrow">Startup de Impacto Socioambiental · Tocantins, Brasil</div>
+  <h1 class="hero-h1">Recicle.<br><span class="accent">Ganhe.</span><br>Transforme.</h1>
+  <p class="hero-sub">A EcoCiclo conecta cidadãos, cooperativas e indústrias numa plataforma digital que recompensa o descarte correto de recicláveis via Pix.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('como-funciona').scrollIntoView({behavior:'smooth'})">Ver como funciona</button>
+    <button class="btn-ghost" onclick="document.getElementById('sobre').scrollIntoView({behavior:'smooth'})">Sobre o projeto</button>
+  </div>
+  <div class="counter-strip">
+    <div class="counter-item">
+      <div class="counter-num" id="cnt-reciclavel">—</div>
+      <div class="counter-label">Resíduos recicláveis/ano no Brasil</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" id="cnt-cooperativas">—</div>
+      <div class="counter-label">Cooperativas de reciclagem no país</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" id="cnt-pix">—</div>
+      <div class="counter-label">Usuários ativos no Pix</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Rolar</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="section-eyebrow">O Desafio</div>
+  <h2 class="section-title reveal">O Brasil desperdiça o que poderia valer bilhões.</h2>
+  <p class="section-body reveal">Apenas 4% dos resíduos sólidos gerados no país são efetivamente reciclados. A falta de incentivo financeiro e a ausência de infraestrutura acessível tornam a reciclagem uma exceção — não um hábito.</p>
+  <div class="problema-grid">
+    <div class="stat-cards reveal">
+      <div class="stat-card">
+        <div class="num">79 mi t</div>
+        <p>de resíduos sólidos gerados anualmente no Brasil, segundo o IBGE.</p>
+      </div>
+      <div class="stat-card">
+        <div class="num">~4%</div>
+        <p>apenas são reciclados. O restante vai para aterros ou lixões irregulares.</p>
+      </div>
+      <div class="stat-card">
+        <div class="num">R$ 14 bi</div>
+        <p>é o potencial econômico perdido por ano com materiais que poderiam ser recuperados.</p>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="section-body" style="max-width:100%">As cooperativas de catadores, responsáveis por grande parte da reciclagem informal no país, operam sem tecnologia, sem rastreabilidade e sem acesso ao sistema financeiro digital.</p>
+      <p class="section-body" style="max-width:100%;margin-top:1rem">A EcoCiclo enxerga nessa lacuna uma oportunidade real de negócio com propósito: usar o Pix como ponte entre o gesto de reciclar e a recompensa imediata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUÇÃO -->
+<section id="solucao">
+  <div class="section-eyebrow">A Plataforma</div>
+  <h2 class="section-title reveal">Um ecossistema digital para a economia circular.</h2>
+  <p class="section-body reveal">A EcoCiclo é um aplicativo que integra cidadãos, EcoPontos parceiros, cooperativas e indústrias recicladoras — gerando valor para todos os elos da cadeia.</p>
+  <div class="solucao-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">📱</div>
+      <h3>Aplicativo EcoCiclo</h3>
+      <p>O cidadão gerencia seu histórico de descartes, acompanha seus EcoTokens e resgata recompensas via Pix diretamente pelo app.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📍</div>
+      <h3>EcoPontos Parceiros</h3>
+      <p>Pontos de coleta instalados em supermercados, escolas, condomínios e órgãos públicos — próximos do cotidiano das pessoas.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🪙</div>
+      <h3>EcoTokens</h3>
+      <p>Tokens proporcionais ao tipo e peso do material entregue. Acumule e converta em dinheiro real, descontos ou doações.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🤝</div>
+      <h3>Cooperativas Parceiras</h3>
+      <p>As cooperativas realizam triagem e venda para indústrias recicladoras, aumentando renda e formalização do setor.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">⚡</div>
+      <h3>Integração Pix</h3>
+      <p>O resgate é instantâneo. Sem bancos intermediários, sem burocracia — o valor cai direto na chave Pix do usuário.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Rastreabilidade</h3>
+      <p>Cada descarte é registrado e auditável. Empresas podem compensar pegada de carbono com créditos rastreados na plataforma.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="section-eyebrow" style="color:var(--mint-lt)">Passo a Passo</div>
+  <h2 class="section-title reveal">Como a coleta EcoCiclo funciona na prática.</h2>
+  <p class="section-body reveal">A EcoCiclo utilizará inicialmente EcoPontos instalados em locais estratégicos. O processo foi projetado para ser simples e acessível a qualquer cidadão.</p>
+
+  <div class="steps-list">
+    <div class="step-row reveal">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h4>Separar em casa</h4>
+        <p>O usuário separa os materiais recicláveis — papel, plástico, vidro, metal — de forma simples, sem precisar de treinamento especial.</p>
+      </div>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h4>Levar ao EcoPonto parceiro</h4>
+        <p>Leva os resíduos até o EcoPonto mais próximo: supermercado, escola, condomínio ou órgão público parceiro.</p>
+        <span class="step-tag">EcoPontos estratégicos</span>
+      </div>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h4>Apresentar o QR Code</h4>
+        <p>Com o aplicativo em mãos, o usuário apresenta seu QR Code único para identificação no sistema EcoCiclo.</p>
+      </div>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h4>Pesagem e registro</h4>
+        <p>Os materiais são pesados e registrados automaticamente no sistema, garantindo transparência e rastreabilidade total.</p>
+      </div>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h4>Receber EcoTokens</h4>
+        <p>O usuário recebe EcoTokens proporcionais ao tipo e à quantidade de material entregue — e pode resgatar via Pix quando quiser.</p>
+        <span class="step-tag">Recompensa imediata</span>
+      </div>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-num">06</div>
+      <div class="step-content">
+        <h4>Encaminhamento às cooperativas</h4>
+        <p>Os resíduos seguem para cooperativas parceiras, que realizam triagem e venda para indústrias recicladoras — fortalecendo toda a cadeia.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="future-note reveal">
+    <div class="label">🚀 Fase Futura</div>
+    <p>A startup planeja oferecer coleta domiciliar agendada pelo aplicativo e instalar <strong style="color:var(--gold)">EcoStations inteligentes</strong> — equipamentos capazes de identificar, pesar e registrar automaticamente os materiais, tornando o processo ainda mais rápido e eficiente.</p>
+  </div>
+</section>
+
+<!-- IMPACTO -->
+<section id="impacto">
+  <div class="section-eyebrow">Impacto Esperado</div>
+  <h2 class="section-title reveal">Cidadão recicla. Cooperativa cresce. Aterro diminui.</h2>
+  <p class="section-body reveal">A EcoCiclo opera no cruzamento de três crises — ambiental, social e econômica — e gera valor mensurável para todos os lados.</p>
+  <div class="impact-grid">
+    <div class="impact-card reveal">
+      <div class="big">↓</div>
+      <h4>Menos aterros</h4>
+      <p>Redução direta do volume de resíduos enviados a aterros sanitários e lixões irregulares.</p>
+    </div>
+    <div class="impact-card reveal">
+      <div class="big">↑</div>
+      <h4>Renda para catadores</h4>
+      <p>Cooperativas parceiras ampliam volume, rastreabilidade e poder de negociação com indústrias.</p>
+    </div>
+    <div class="impact-card reveal">
+      <div class="big">♻</div>
+      <h4>Economia circular</h4>
+      <p>Materiais voltam à cadeia produtiva, reduzindo extração de recursos naturais e emissão de CO₂.</p>
+    </div>
+    <div class="impact-card reveal">
+      <div class="big">🏙</div>
+      <h4>Cidades mais limpas</h4>
+      <p>Incentivo financeiro transforma o comportamento coletivo — reciclagem vira hábito, não exceção.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ECOPOINTS -->
+<section id="ecopoints">
+  <div class="section-eyebrow">Rede de Coleta</div>
+  <h2 class="section-title reveal">EcoPontos onde você já está.</h2>
+  <p class="section-body reveal">Nenhuma mudança radical de rotina. Os pontos de coleta estão nos lugares que você já frequenta.</p>
+  <div class="ecopoints-grid">
+    <div class="reveal">
+      <div class="local-list">
+        <div class="local-item"><span class="local-icon">🛒</span> Supermercados e mercados de bairro</div>
+        <div class="local-item"><span class="local-icon">🏫</span> Escolas e universidades</div>
+        <div class="local-item"><span class="local-icon">🏢</span> Condomínios residenciais</div>
+        <div class="local-item"><span class="local-icon">🏛</span> Órgãos públicos e prefeituras</div>
+        <div class="local-item"><span class="local-icon">🏥</span> Unidades de saúde e hospitais</div>
+        <div class="local-item"><span class="local-icon">⛽</span> Postos de combustível parceiros</div>
+      </div>
+    </div>
+    <div class="map-placeholder reveal">
+      <div class="map-dot"></div>
+      <div class="map-dot"></div>
+      <div class="map-dot"></div>
+      <div class="map-dot"></div>
+      <span style="position:relative;z-index:1;font-family:'Space Grotesk',sans-serif;color:rgba(249,250,251,0.5);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Rede de EcoPontos</span>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section-eyebrow" style="color:var(--mint-lt)">O Projeto</div>
+  <h2 class="section-title reveal">Nasceu em Tocantins. Pensa no Brasil.</h2>
+  <p class="section-body reveal">A EcoCiclo é uma startup social idealizada como projeto acadêmico no Instituto Federal do Tocantins (IFTO), Campus Porto Nacional — e desenvolvida com rigor de mercado.</p>
+  <div class="team-quote reveal">
+    <blockquote>"A ideia é simples: se o Pix democratizou o acesso financeiro no Brasil, a EcoCiclo quer usar essa mesma lógica para democratizar o incentivo à reciclagem."</blockquote>
+    <cite>Equipe EcoCiclo · IFTO Porto Nacional · 2025</cite>
+  </div>
+  <div class="origin-badges reveal">
+    <span class="badge">📍 Porto Nacional, TO</span>
+    <span class="badge">🎓 IFTO Campus Porto Nacional</span>
+    <span class="badge">💡 Startup Social</span>
+    <span class="badge">📱 App + Pix + IA</span>
+    <span class="badge">🤝 B2B2C</span>
+    <span class="badge">♻ Economia Circular</span>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2 class="section-title reveal" style="max-width:100%">Pronto para fazer parte da mudança?</h2>
+  <p class="section-body reveal" style="margin:1rem auto 0;text-align:center">Seja como usuário, parceiro comercial, cooperativa ou investidor — há um lugar para você na EcoCiclo.</p>
+  <div class="cta-actions reveal">
+    <button class="btn-dark">Entre em contato</button>
+    <button class="btn-dark" style="background:rgba(13,61,43,.15);color:var(--forest);border:2px solid var(--forest)">Baixar apresentação</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Eco<span>Ciclo</span></div>
+  <div class="footer-links">
+    <a href="#problema">O Problema</a>
+    <a href="#solucao">Solução</a>
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#impacto">Impacto</a>
+  </div>
+  <div class="footer-copy">© 2025 EcoCiclo · IFTO Porto Nacional · Todos os direitos reservados</div>
+</footer>
+
+<script>
+  /* ── CANVAS PARTICLES ── */
+  const canvas = document.getElementById('canvas-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = document.getElementById('hero').offsetHeight;
+  }
+
+  function makeParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -Math.random() * 0.4 - 0.1,
+      alpha: Math.random() * 0.4 + 0.05,
+      symbol: ['♻','○','·'][Math.floor(Math.random()*3)]
+    };
+  }
+
+  function initParticles() {
+    particles = [];
+    const count = Math.floor(W / 14);
+    for (let i = 0; i < count; i++) particles.push(makeParticle());
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = '#2ECC71';
+      ctx.font = `${p.r * 6}px sans-serif`;
+      ctx.fillText(p.symbol, p.x, p.y);
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -20) { p.y = H + 10; p.x = Math.random() * W; }
+      if (p.x < -20 || p.x > W + 20) p.x = Math.random() * W;
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize(); initParticles(); draw();
+  window.addEventListener('resize', () => { resize(); initParticles(); });
+
+  /* ── COUNTERS ── */
+  function animateCount(el, target, suffix, duration) {
+    let start = 0, step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.textContent = Math.floor(start).toLocaleString('pt-BR') + suffix;
+    }, 16);
+  }
+
+  setTimeout(() => {
+    animateCount(document.getElementById('cnt-reciclavel'), 79, ' mi t', 1800);
+    animateCount(document.getElementById('cnt-cooperativas'), 1200, '+', 1800);
+    animateCount(document.getElementById('cnt-pix'), 160, ' mi', 1800);
+  }, 400);
+
+  /* ── SCROLL REVEAL ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── NAV ACTIVE ── */
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.borderBottomColor = window.scrollY > 40 ? 'rgba(46,204,113,0.25)' : 'rgba(46,204,113,0.15)';
+  });
+</script>
+</body>
+</html>
